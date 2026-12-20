@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light Desk: a support work sample for Pocket, by Timothy Adetunji</title>
+<meta name="claude:search" content="A customer support work sample for a job application to Pocket, a screenless AI note-taking device. A ticket inbox where each sample ticket shows the diagnosis, fix steps from Pocket's public guide and an editable reply, beside an interactive device whose status light you can drive. Also a knowledge base audit table and a page matching the role's requirements to the applicant's experience. Resembles a helpdesk such as Front or Zendesk."><meta name="description" content="Ten sample Pocket support tickets answered from the public guide, with the device's status light beside each one, plus ten knowledge base fixes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF9F2; --surface:#FFFFFF; --surface-2:#F4F3EA; --surface-3:#EDECE2;
+  --line:rgba(18,18,18,.10); --line-strong:rgba(18,18,18,.18);
+  --text:#121212; --body:rgba(18,18,18,.80); --muted:rgba(18,18,18,.58);
+  --lime:#A4E974; --lime-hover:#96DF63; --lime-ink:#0C1A08;
+  --green:#2B6A3E; --nav:rgba(255,255,255,.88);
+  --shadow:0 1px 2px rgba(18,18,18,.04),0 8px 24px rgba(18,18,18,.05);
+  --device-a:#8DB8E6; --device-b:#5E92CB; --device-edge:#4B7DB4;
+  --blue:#2F7BF6; --amber:#F2A20C; --ledgreen:#2FBF5B; --red:#E5484D; --purple:#9B5CF6;
+  --serif:"Newsreader","Recife Text",Georgia,"Times New Roman",serif;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#10110E; --surface:#181915; --surface-2:#1F201B; --surface-3:#272822;
+  --line:rgba(255,255,255,.09); --line-strong:rgba(255,255,255,.18);
+  --text:#F3F2EA; --body:rgba(243,242,234,.82); --muted:rgba(243,242,234,.56);
+  --green:#A4E974; --nav:rgba(24,25,21,.88);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  --device-a:#7FAADB; --device-b:#4C7FB8; --device-edge:#3B6A9F;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font:14px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px}
+
+/* nav */
+.navbar{position:sticky;top:12px;z-index:20;margin-top:12px}
+.nav{display:flex;align-items:center;gap:20px;height:56px;padding:0 10px 0 22px;background:var(--nav);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);
+  border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);font:500 21px/1 var(--serif);letter-spacing:-.02em;white-space:nowrap}
+.brand:hover{text-decoration:none}
+.brand-led{width:10px;height:10px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent)}
+.tabs{display:flex;gap:4px;margin:0 auto}
+.tab{background:none;border:0;height:36px;padding:0 14px;border-radius:999px;color:var(--muted);font-weight:500}
+.tab:hover{color:var(--text);background:var(--surface-2)}
+.tab[aria-selected="true"]{color:var(--text);background:var(--surface-3)}
+.nav-right{display:flex;align-items:center;gap:8px}
+.icon-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted)}
+.icon-btn:hover{color:var(--text);border-color:var(--line-strong)}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 18px;border-radius:999px;border:0;background:var(--lime);color:var(--lime-ink);font-weight:500;white-space:nowrap}
+.pill:hover{background:var(--lime-hover);text-decoration:none}
+.pill.ghost{background:transparent;border:1px solid var(--line-strong);color:var(--text)}
+.pill.ghost:hover{background:var(--surface-2)}
+.pill.sm{height:32px;padding:0 14px;font-size:13px}
+
+/* page head */
+.head{padding:36px 4px 22px;display:flex;gap:32px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.head h1{margin:0 0 8px;font:500 34px/1.1 var(--serif);letter-spacing:-.025em;color:var(--text)}
+.head p{margin:0;max-width:660px;color:var(--body);font-size:15px}
+.head .note{max-width:330px;font-size:13px;color:var(--muted)}
+
+/* desk */
+.desk{display:grid;grid-template-columns:300px minmax(0,1fr) 316px;grid-template-areas:"queue detail device";
+  background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:clip}
+.queue{grid-area:queue;border-right:1px solid var(--line);min-width:0}
+.detail{grid-area:detail;min-width:0;padding:26px 30px 30px}
+.device{grid-area:device;border-left:1px solid var(--line);min-width:0;background:var(--surface-2)}
+.device-inner{position:sticky;top:84px;padding:20px 20px 22px}
+
+.q-head{padding:16px 16px 0}
+.q-title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.q-title strong{color:var(--text);font-weight:600}
+.q-title span{font-size:13px;color:var(--muted)}
+.search{width:100%;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);font:inherit}
+.search::placeholder{color:var(--muted)}
+.search:focus{outline:none;border-color:var(--green)}
+.filters{display:flex;gap:16px;margin-top:12px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.filter{background:none;border:0;padding:0 0 9px;color:var(--muted);font-size:13px;font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.filter:hover{color:var(--text)}
+.filter[aria-pressed="true"]{color:var(--text);border-bottom-color:var(--text)}
+.q-list{list-style:none;margin:0;padding:0}
+.q-item{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;width:100%;text-align:left;padding:12px 16px;background:none;border:0;border-bottom:1px solid var(--line)}
+.q-item:hover{background:var(--surface-2)}
+.q-item[aria-current="true"]{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--lime)}
+.q-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--amber)}
+.q-item.done .q-dot{background:transparent;border:1.5px solid var(--muted)}
+.q-item.done .q-subj{color:var(--muted)}
+.q-subj{display:block;color:var(--text);font-weight:500;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.q-meta{display:flex;justify-content:space-between;gap:8px;margin-top:3px;font-size:12.5px;color:var(--muted)}
+.q-empty{padding:24px 16px;color:var(--muted);font-size:13px}
+
+.t-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--muted);margin-bottom:8px}
+.t-meta .sep{opacity:.5}
+.detail h2{margin:0 0 14px;font:500 25px/1.2 var(--serif);letter-spacing:-.02em;color:var(--text)}
+.badge{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);font-size:12px;font-weight:500;color:var(--body);white-space:nowrap}
+.badge i{width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.badge.person i{background:var(--amber)}
+.badge.agent i{background:var(--ledgreen)}
+.badge.high i{background:var(--red)} .badge.medium i{background:var(--amber)} .badge.low i{background:var(--muted)}
+.msg{margin:0 0 6px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--text)}
+.msg-from{font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.handoff{font-size:13px;color:var(--muted);margin:8px 0 0}
+.sec{margin-top:24px}
+.sec h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--text)}
+.sec p{margin:0;max-width:68ch}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.steps li{counter-increment:s;display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.steps li:last-child{border-bottom:0}
+.steps li::before{content:counter(s);color:var(--muted);font-variant-numeric:tabular-nums}
+.steps li.mine{background:color-mix(in srgb,var(--lime) 14%,transparent)}
+.steps .tag{display:inline-block;margin-left:6px;font-size:12px;color:var(--green);font-weight:500}
+.src{margin-top:8px;font-size:12.5px;color:var(--muted)}
+.checks{margin:0;padding-left:18px}
+.checks li{margin:3px 0;max-width:68ch}
+.composer{border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:var(--surface)}
+.composer textarea{display:block;width:100%;border:0;resize:none;padding:16px;background:transparent;color:var(--text);font:14px/1.6 var(--sans);overflow:hidden}
+.composer textarea:focus{outline:none}
+.composer-bar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--surface-2);flex-wrap:wrap}
+.composer-bar .grow{flex:1;font-size:12.5px;color:var(--muted);min-width:120px}
+.kbline{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:13.5px}
+.kbline b{color:var(--text);font-weight:600}
+
+/* device pane */
+.d-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.d-top strong{color:var(--text);font-weight:600}
+.d-svg{display:block;width:100%;max-width:230px;margin:0 auto}
+.d-label{fill:var(--muted);font:10px var(--sans)}
+.d-lead{stroke:var(--line-strong);stroke-width:1}
+.hit{cursor:pointer}
+.led-core,.led-glow{transition:fill .15s}
+.led.blink .led-core,.led.blink .led-glow{animation:blink 1.2s steps(1,end) infinite}
+.led.fast .led-core,.led.fast .led-glow{animation:blink .36s steps(1,end) infinite}
+@keyframes blink{0%{opacity:1}50%{opacity:.08}100%{opacity:1}}
+.d-state{text-align:center;margin-top:2px}
+.d-state b{display:block;color:var(--text);font-weight:600}
+.d-state span{font-size:13px}
+.d-log{min-height:54px;margin:12px 0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:12.5px;color:var(--body)}
+.gestures{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.g-btn{height:32px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:12.5px;font-weight:500;color:var(--text)}
+.g-btn:hover:not(:disabled){border-color:var(--line-strong);background:var(--surface-3)}
+.g-btn:disabled{opacity:.45;cursor:default}
+.legend{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.legend button{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;width:100%;text-align:left;border:0;background:none;padding:6px 4px;border-bottom:1px solid var(--line);font-size:12.5px}
+.legend button:hover{background:var(--surface)}
+.legend button[aria-current="true"]{background:var(--surface)}
+.legend button[aria-current="true"] .l-name{color:var(--text);font-weight:600}
+.l-dots{display:flex;gap:3px}
+.l-dot{width:8px;height:8px;border-radius:50%}
+.l-dot.hollow{background:transparent;border:1.5px solid var(--muted)}
+.l-dot.b{animation:blink 1.2s steps(1,end) infinite}
+.l-name{color:var(--body)}
+.l-mean{color:var(--muted)}
+.d-foot{margin-top:10px;font-size:12px;color:var(--muted)}
+
+/* kb */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:clip}
+.kb-table{width:100%;border-collapse:collapse}
+.kb-table th{position:sticky;top:0;text-align:left;font-size:12.5px;font-weight:600;color:var(--muted);padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
+.kb-table td{vertical-align:top;padding:16px;border-bottom:1px solid var(--line)}
+.kb-table tr:last-child td{border-bottom:0}
+.kb-table tr.flash td{background:color-mix(in srgb,var(--lime) 16%,transparent)}
+.kb-id{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kb-title{color:var(--text);font-weight:600;margin-bottom:4px}
+.kb-pre{display:none}
+.kb-where a{display:block;font-size:13px;margin-bottom:3px}
+.kb-seen{font-size:12.5px;color:var(--muted);margin-top:6px}
+.qs{margin:20px 0 0;padding:22px 26px}
+.qs h2,.about h2{margin:0 0 6px;font:500 22px/1.2 var(--serif);letter-spacing:-.02em;color:var(--text)}
+.qs ol{margin:10px 0 0;padding-left:20px;max-width:80ch}
+.qs li{margin:6px 0}
+
+/* about */
+.about{display:grid;grid-template-columns:340px minmax(0,1fr)}
+.about-me{padding:28px;border-right:1px solid var(--line);background:var(--surface-2)}
+.about-me h2{font-size:28px}
+.about-me p{margin:12px 0 0}
+.about-me .role{color:var(--muted)}
+.contact{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+.about-fit{padding:6px 0 0}
+.fit{width:100%;border-collapse:collapse}
+.fit th{text-align:left;font-size:12.5px;font-weight:600;color:var(--muted);padding:14px 24px 10px;border-bottom:1px solid var(--line)}
+.fit td{vertical-align:top;padding:14px 24px;border-bottom:1px solid var(--line)}
+.fit td:first-child{width:36%;color:var(--text);font-weight:500}
+.fit .where{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.built{padding:20px 24px 26px}
+.built h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--text)}
+.built ul{margin:0;padding-left:18px}
+.built li{margin:5px 0;max-width:78ch}
+
+footer{padding:26px 4px 40px;font-size:12.5px;color:var(--muted);display:flex;gap:8px 24px;justify-content:space-between;flex-wrap:wrap}
+[hidden]{display:none!important}
+
+@media (max-width:1180px){
+  .desk{grid-template-columns:280px minmax(0,1fr);grid-template-areas:"queue detail" "queue device"}
+  .device{border-left:0;border-top:1px solid var(--line)}
+  .device-inner{position:static;display:grid;grid-template-columns:230px minmax(0,1fr);gap:0 24px;padding:22px 30px}
+  .device-inner .d-top,.device-inner .d-foot{grid-column:1/-1}
+  .d-col-b{min-width:0}
+}
+@media (max-width:1080px){
+  .kb-table thead{display:none}
+  .kb-table,.kb-table tbody,.kb-table tr,.kb-table td{display:block;width:100%}
+  .kb-table tr{padding:16px 20px;border-bottom:1px solid var(--line)}
+  .kb-table tr:last-child{border-bottom:0}
+  .kb-table td{padding:3px 0;border:0;min-width:0!important}
+  .kb-table td.kb-id{display:none}
+  .kb-pre{display:inline!important;color:var(--muted)}
+  .kb-table td[data-l]::before{content:attr(data-l);display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:10px}
+  .kb-table td[data-l="Priority"]{display:flex;gap:8px;align-items:center;margin-top:10px}
+  .kb-table td[data-l="Priority"]::before{margin:0}
+}
+@media (max-width:820px){
+  .wrap{padding:0 12px}
+  .nav{padding:0 8px 0 16px;gap:8px}
+  .brand{font-size:19px}
+  .tab{padding:0 10px}
+  .nav .pill{display:none}
+  .head{padding:26px 4px 18px}
+  .head h1{font-size:28px}
+  .desk{grid-template-columns:minmax(0,1fr);grid-template-areas:"queue" "detail" "device"}
+  .queue{border-right:0;border-bottom:1px solid var(--line)}
+  .q-list{max-height:262px;overflow:auto}
+  .detail{padding:22px 18px 24px}
+  .device-inner{display:block;padding:20px 18px}
+  .about{grid-template-columns:minmax(0,1fr)}
+  .about-me{border-right:0;border-bottom:1px solid var(--line)}
+  .fit td,.fit th{padding-left:18px;padding-right:18px}
+  .fit td:first-child{width:42%}
+}
+@media (max-width:480px){
+  .tab.long span{display:none}
+  .nav{gap:2px;padding:0 6px 0 12px;height:50px}
+  .brand{font-size:17px;gap:7px}
+  .tabs{gap:0}
+  .tab{padding:0 8px;font-size:13px;height:32px}
+  .icon-btn{width:32px;height:32px}
+}
+@media (prefers-reduced-motion:reduce){
+  .led.blink .led-core,.led.blink .led-glow,.led.fast .led-core,.led.fast .led-glow,.l-dot.b{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div class="navbar wrap">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="#desk"><span class="brand-led" id="brandLed"></span>Light Desk</a>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-view="desk">Desk</button>
+      <button class="tab long" role="tab" data-view="kb">Knowledge <span>base</span></button>
+      <button class="tab" role="tab" data-view="about">About</button>
+    </div>
+    <div class="nav-right">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme" title="Switch theme">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9"/></svg>
+      </button>
+      <a class="pill" href="mailto:adetunjitimothy7@gmail.com?subject=Customer%20Support%20Specialist%20at%20Pocket">Email Timothy</a>
+    </div>
+  </nav>
+</div>
+
+<main class="wrap">
+
+  <!-- DESK -->
+  <section id="view-desk">
+    <div class="head">
+      <div>
+        <h1>What is the light doing?</h1>
+        <p>Pocket has no screen, so the status light is the only thing the device can tell a customer. It's the first question I'd ask on any device ticket. This is a working support desk built on that idea: ten tickets, answered the way I'd answer them, with the customer's Pocket beside each one.</p>
+      </div>
+      <p class="note">A work sample by Timothy Adetunji for Pocket's Customer Support Specialist role. The tickets are samples I wrote. Every step comes from Pocket's public guide and FAQs.</p>
+    </div>
+
+    <div class="desk">
+      <aside class="queue" aria-label="Ticket queue">
+        <div class="q-head">
+          <div class="q-title"><strong>Inbox</strong><span id="qCount"></span></div>
+          <input class="search" id="qSearch" type="search" placeholder="Search tickets" aria-label="Search tickets">
+          <div class="filters" id="qFilters">
+            <button class="filter" data-f="all">All</button>
+            <button class="filter" data-f="device">Device</button>
+            <button class="filter" data-f="app">App</button>
+            <button class="filter" data-f="orders">Orders</button>
+          </div>
+        </div>
+        <ul class="q-list" id="qList"></ul>
+      </aside>
+
+      <article class="detail" id="detail" aria-live="polite"></article>
+
+      <aside class="device" aria-label="Customer's device">
+        <div class="device-inner">
+          <div class="d-top"><strong>Customer's Pocket</strong><span class="badge" id="dModeBadge">Conversation mode</span></div>
+          <div class="d-col-a">
+            <svg class="d-svg" viewBox="0 0 230 268" role="img" aria-labelledby="dTitle">
+              <title id="dTitle">Illustration of a Pocket device with its status light</title>
+              <defs>
+                <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="var(--device-a)"/><stop offset="1" stop-color="var(--device-b)"/>
+                </linearGradient>
+                <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
+              </defs>
+              <!-- cable -->
+              <path id="cable" d="M115 222 v18 q0 12 -12 12 h-70" fill="none" stroke="var(--muted)" stroke-width="3" stroke-linecap="round" hidden/>
+              <!-- slider -->
+              <rect x="48" y="78" width="6" height="34" rx="3" fill="var(--device-edge)"/>
+              <rect id="sliderKnob" x="46" y="96" width="8" height="14" rx="3" fill="var(--text)" opacity=".75"/>
+              <rect class="hit" id="sliderHit" x="34" y="70" width="24" height="50" fill="transparent"><title>Slider: click to switch mode</title></rect>
+              <!-- side button -->
+              <rect id="sideBtn" x="176" y="80" width="6" height="30" rx="3" fill="var(--device-edge)"/>
+              <rect class="hit" id="sideHit" x="172" y="70" width="24" height="50" fill="transparent"><title>Side button: click to press once</title></rect>
+              <!-- body -->
+              <rect x="52" y="22" width="126" height="198" rx="20" fill="url(#body)" stroke="var(--device-edge)" stroke-width="1"/>
+              <rect x="60" y="30" width="110" height="182" rx="14" fill="none" stroke="#fff" stroke-opacity=".16"/>
+              <rect x="103" y="213" width="24" height="5" rx="2.5" fill="#0d1b2a" opacity=".55"/>
+              <!-- led -->
+              <g class="led" id="led">
+                <circle class="led-glow" cx="115" cy="48" r="9" filter="url(#glow)" fill="var(--blue)" opacity=".9"/>
+                <circle cx="115" cy="48" r="5.5" fill="#0d1b2a" opacity=".28"/>
+                <circle class="led-core" cx="115" cy="48" r="4" fill="var(--blue)"/>
+              </g>
+              <!-- labels -->
+              <line class="d-lead" x1="124" y1="48" x2="186" y2="48"/><text class="d-label" x="190" y="51">light</text>
+              <text class="d-label" x="188" y="98">button</text>
+              <text class="d-label" x="6" y="98">slider</text>
+              <text class="d-label" x="132" y="238">USB-C</text>
+            </svg>
+            <div class="d-state"><b id="dName"></b><span id="dMean"></span></div>
+          </div>
+          <div class="d-col-b">
+            <div class="d-log" id="dLog" aria-live="polite"></div>
+            <div class="gestures">
+              <button class="g-btn" data-g="press">Press once</button>
+              <button class="g-btn" data-g="double">Double-press</button>
+              <button class="g-btn" data-g="triple" title="Triple-press, then hold">Reset</button>
+              <button class="g-btn" data-g="hold" title="Hold the side button 5 seconds">Hold 5s</button>
+              <button class="g-btn" data-g="usb" id="gUsb">Plug in USB-C</button>
+              <button class="g-btn" data-g="pair" id="gPair">Pair in app</button>
+            </div>
+            <ul class="legend" id="legend"></ul>
+          </div>
+          <p class="d-foot">A simulation of the behaviour documented in Pocket's status light guide. The drawing is not to scale, and I haven't handled a device.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- KB -->
+  <section id="view-kb" hidden>
+    <div class="head">
+      <div>
+        <h1>Ten fixes for the knowledge base</h1>
+        <p>The role includes improving the help center and the knowledge base the AI agent learns from. So I read Pocket's public guide the way that agent would: literally, one page at a time. These are the places where two pages disagree, or where a customer runs out of road.</p>
+      </div>
+      <p class="note">From five pages of guide.heypocket.com and the FAQs on heypocket.com, read on 21 December 2026. Each row links to what I read.</p>
+    </div>
+    <div class="panel">
+      <table class="kb-table">
+        <thead><tr><th>#</th><th>Finding</th><th>Where</th><th>What goes wrong</th><th>Proposed change</th><th>Priority</th></tr></thead>
+        <tbody id="kbBody"></tbody>
+      </table>
+    </div>
+    <div class="panel qs">
+      <h2>Questions I'd ask in week one</h2>
+      <p>The public pages can't answer these, and I'd rather ask than guess in front of a customer.</p>
+      <ol>
+        <li>What exactly does the triple-press reset erase? Recordings stored on the device, the pairing, or both?</li>
+        <li>When Pocket starts recording, is the confirmation a beep, a vibration, or both?</li>
+        <li>Which light wins when Pocket is charging and recording at the same time?</li>
+        <li>After how long is a missing transcript a problem for engineering and not just a slow one?</li>
+        <li>How does a customer cancel a Pro plan bought at checkout on the website?</li>
+        <li>Which inbox owns billing questions: accounts@ or hey@?</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="view-about" hidden>
+    <div class="head">
+      <div>
+        <h1>Who built this</h1>
+        <p>The posting describes the job in seven lines. Here is each one next to where I've already done it. Everything on this page is on my resume.</p>
+      </div>
+    </div>
+    <div class="panel about">
+      <div class="about-me">
+        <h2>Timothy Adetunji</h2>
+        <p class="role">Technical support specialist and QA tester. Remote, UTC+1.</p>
+        <p>I've spent over three years in remote support and testing roles across consumer software, devices and Web3. I like tickets where the answer is hiding in a detail the customer already gave you.</p>
+        <p>I don't own a Pocket yet. Nothing on this site comes from hands-on use: I built it from your public guide, which is also how I'd spend my first day.</p>
+        <div class="contact">
+          <a class="pill" href="mailto:adetunjitimothy7@gmail.com?subject=Customer%20Support%20Specialist%20at%20Pocket">adetunjitimothy7@gmail.com</a>
+          <a class="pill ghost" href="https://linkedin.com/in/timztech" target="_blank" rel="noopener">linkedin.com/in/timztech</a>
+        </div>
+      </div>
+      <div class="about-fit">
+        <table class="fit">
+          <thead><tr><th>What the role asks for</th><th>Where I've done it</th></tr></thead>
+          <tbody>
+            <tr><td>Tickets across email and chat, owned until resolved</td><td>I resolve over 50 technical inquiries a month in Front, from first contact to resolution, including account recovery walkthroughs.<span class="where">Technical Support Specialist, YouVersion, January 2025 to present</span></td></tr>
+            <tr><td>Troubleshooting a physical device and its software</td><td>Handled about 1,500 troubleshooting requests from Xiaomi device owners across community platforms and Telegram, and explained device behaviour in plain steps.<span class="where">Global Community Feedback Team, Xiaomi, January 2024 to December 2025</span></td></tr>
+            <tr><td>Help center articles and the knowledge base</td><td>Wrote troubleshooting guides, how-to guides and release notes, and improved self-serve resources that deflected common device and software configuration questions.<span class="where">Regional Community Content Writer, Xiaomi, August 2022 to December 2024</span></td></tr>
+            <tr><td>Spotting patterns and bringing them to product and engineering</td><td>Documented and escalated over 20 reproducible bugs to Xiaomi engineering. At uTest I filed bug reports with exact reproduction steps, environment details, console errors and network payloads.<span class="where">Xiaomi, and QA Tester at uTest, January 2024 to December 2025</span></td></tr>
+            <tr><td>Using AI tools, and making an AI agent better</td><td>Built a Zapier workflow with LLM prompts that triages inbound support email, answers known issues and routes new bugs to Slack. Built a triage console that drafts replies and blocks escalations that lack reproduction steps.<span class="where">Personal projects</span></td></tr>
+            <tr><td>Clear, warm writing</td><td>Wrote educational threads and blogs for the Trust Wallet community, and an explainer on SPF, DKIM and DMARC failures for non-technical readers.<span class="where">Trust Squad, Trust Wallet, August 2025 to July 2026. Timztech on Substack, June 2026</span></td></tr>
+            <tr><td>Working on a distributed team across time zones</td><td>Every role above has been remote, with teams and users in other time zones.<span class="where">Based in UTC+1</span></td></tr>
+            <tr><td>Bonus: supported a hardware product, or already a Pocket user</td><td>Hardware support: yes, Xiaomi devices. Pocket user: not yet.</td></tr>
+          </tbody>
+        </table>
+        <div class="built">
+          <h3>Other support tools I've built on my own time</h3>
+          <ul>
+            <li>Email diagnostic middleware (Node.js, Mailgun API, Groq API, Front API): reads DNS and email records, analyses them with an LLM and posts a plain-language root cause note into the support tool.</li>
+            <li>Support triage console (Zite): testing it on realistic tickets exposed a rule that matched "blocked" but not "blocking", which sent the most urgent ticket to the bottom of the queue.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Built by Timothy Adetunji (adetunjitimothy7@gmail.com) as a job application work sample. Not affiliated with or endorsed by Pocket.</span>
+    <span>Sources: <a href="https://guide.heypocket.com/" target="_blank" rel="noopener">guide.heypocket.com</a> and <a href="https://heypocket.com/" target="_blank" rel="noopener">heypocket.com</a> FAQs</span>
+  </footer>
+</main>
+
+<script>
+(function(){
+'use strict';
+var G='https://guide.heypocket.com', FAQ='https://heypocket.com/#pnb-s15';
+var S={
+  ts:G+'/troubleshooting', light:G+'/learn-about-the-status-light', pair:G+'/pair-your-pocket',
+  day1:G+'/your-day-1-with-pocket', sub:G+'/manage-your-pocket-subscription'
+};
+
+/* ---------- data: lights ---------- */
+var LIGHTS={
+  'blink-blue':{name:'Blinking blue',mean:'Ready to pair. On, and looking for the app.',color:'--blue',anim:'blink'},
+  'solid-blue':{name:'Solid blue',mean:'Paired and ready.',color:'--blue'},
+  'amber':{name:'Solid amber',mean:'Recording.',color:'--amber'},
+  'blink-green':{name:'Blinking green',mean:'Charging over USB-C.',color:'--ledgreen',anim:'blink'},
+  'solid-green':{name:'Solid green',mean:'Fully charged, still plugged in.',color:'--ledgreen'},
+  'batt-full':{name:'Green',mean:'Battery check: full.',color:'--ledgreen',legend:'batt'},
+  'batt-half':{name:'Amber',mean:'Battery check: about half.',color:'--amber',legend:'batt'},
+  'batt-low':{name:'Red',mean:'Battery check: low. Charge with USB-C.',color:'--red',legend:'batt'},
+  'blink-red':{name:'Blinking red',mean:'Reset triggered. Erases and returns to setup.',color:'--red',anim:'fast'},
+  'blink-purple':{name:'Blinking purple',mean:'Firmware update in progress.',color:'--purple',anim:'blink'},
+  'off':{name:'No light',mean:'Off or asleep.',color:null}
+};
+var LEGEND=[
+  ['blink-blue','Blinking blue','ready to pair',['--blue'],true],
+  ['solid-blue','Solid blue','paired and ready',['--blue']],
+  ['amber','Solid amber','recording',['--amber']],
+  ['blink-green','Blinking green','charging',['--ledgreen'],true],
+  ['solid-green','Solid green','fully charged',['--ledgreen']],
+  ['batt','After a double-press','battery level',['--ledgreen','--amber','--red']],
+  ['blink-red','Blinking red','reset triggered',['--red'],true],
+  ['blink-purple','Blinking purple','firmware update',['--purple'],true],
+  ['off','No light','off or asleep',[null]]
+];
+
+/* ---------- data: tickets ---------- */
+var TICKETS=[
+{id:2041,group:'device',cat:'Pairing',channel:'Chat',from:'Marisol',dev:'iPhone 15',ago:'4 min',
+ light:'solid-blue',preset:{power:1,paired:1},handler:'person',
+ subject:'Light goes solid blue but the app never leaves the pairing screen',
+ msg:'I tap my Pocket in the app, the light goes solid blue, and then nothing. The pairing screen just sits there. I have tried four times. I have a client call at 2 and I really need this working.',
+ handoff:'The AI agent ran the quick checks (restart, Bluetooth off and on) with no change, then handed over.',
+ read:'The light is the clue. Solid blue means the device did connect, so the app is failing to advance and Bluetooth is fine. More Bluetooth steps would waste her time. The guide has a specific fix for exactly this state.',
+ steps:['Force-close the Pocket app on every phone signed in to the account.','Reset the device: triple-press the side button, wait for fast blinking red, then press and hold until the red stops and the light returns to blue.','Reopen the app and pair again. Stay on the pairing screen until it advances.','If it stalls again, turn Bluetooth off and on or reboot the phone, then repeat.'],
+ src:[['Troubleshooting: pairing screen stuck',S.ts+'#pairing-stuck']],
+ checks:['Before step 2, ask whether anything recorded on the device has not synced yet. The status light page describes this reset as an erase, and the troubleshooting page does not mention that.'],
+ reply:'Hi Marisol,\n\nGood news first: a solid blue light means your Pocket did connect. The app just didn\'t move on, which is a known hiccup with a quick fix. Let\'s get you sorted before your 2 o\'clock.\n\nOne question before we start: have you recorded anything on this Pocket that isn\'t in the app yet? If yes, tell me and stop here, because step 2 resets the device and I want to make sure we save those recordings first.\n\nIf it\'s a fresh device with nothing on it:\n\n1. Close the Pocket app completely (swipe it away) on every phone where you\'re signed in.\n2. Triple-press the side button. When the light starts blinking red quickly, press and hold the button until the red stops and the light goes back to blue, then let go.\n3. Open the app and pair again. Stay on the pairing screen until it moves on, even if it takes a moment.\n\nIf it sticks again, turn your phone\'s Bluetooth off and on, then repeat the steps.\n\nI\'m staying on this chat until you\'re paired.\n\nTimothy',
+ kb:'K1'},
+{id:2042,group:'device',cat:'Pairing',channel:'Email',from:'Ken',dev:'Pixel 8',ago:'11 min',
+ light:'blink-blue',preset:{power:1,paired:0},handler:'agent',
+ subject:'App can\'t find my Pocket',
+ msg:'Got my Pocket today. The light is flashing blue but the app says no devices found. Bluetooth is on.',
+ read:'Blinking blue is the right state: the device is on and waiting. So the phone is the side to look at. This is routine and the AI agent can close it, as long as its answer includes the one permission check the troubleshooting list leaves out.',
+ steps:['Confirm the light is blinking blue.','Bluetooth on, and the Pocket app has Bluetooth permission.','Check the app is allowed Location. The pairing guide says it helps device discovery on some phones.|mine','Forget any old "Pocket" entries in the phone\'s Bluetooth list, then pair from inside the app.','Keep the phone within 1 to 2 feet, away from other Bluetooth devices.','Toggle Airplane Mode on, then off.'],
+ src:[['Troubleshooting: can\'t pair',S.ts+'#cant-pair'],['Pair your Pocket: permissions',S.pair]],
+ checks:['If the steps fail, get the Android version before anything else.'],
+ reply:'Hi Ken,\n\nWelcome to Pocket. A flashing blue light is exactly what we want to see: your Pocket is on and waiting for the app. The app just needs a clear path to it.\n\nPlease try these in order:\n\n1. In your phone\'s settings, open the Pocket app\'s permissions and make sure Bluetooth (Android calls it Nearby devices) and Location are both allowed. Some phones need Location switched on to find a new device.\n2. In your phone\'s Bluetooth list, remove any old entry called Pocket.\n3. Hold the phone within a foot or two of your Pocket, open the app and pair from there, not from the Bluetooth settings.\n4. Still nothing? Turn Airplane Mode on, then off, and try once more.\n\nIf it\'s still not showing after that, reply with your Android version and I\'ll take it from there.\n\nTimothy',
+ kb:'K8'},
+{id:2043,group:'device',cat:'Power',channel:'Email',from:'Priya',dev:'Order PK-58213',ago:'26 min',
+ light:'off',preset:{power:0,paired:1},handler:'person',
+ subject:'Completely dead, no light even when charging',
+ msg:'My Pocket was fine last week. Now it won\'t turn on and there is no light at all when I plug it in. I left it charging overnight. Order PK-58213.',
+ read:'She has already done more than the guide asks: overnight is well past the 30 minutes on the troubleshooting page. Sending the charge-and-wait list again would be the robotic answer. Two things are left to rule out, the cable and the 5-second hold. After that it is a warranty replacement.',
+ steps:['Try a known-good USB-C cable and adapter, and a different outlet. Look for blinking green.','While it is plugged in, hold the side button for 5 seconds.','Still no light: treat as a device fault. Pocket has a one-year warranty, so arrange a replacement.'],
+ src:[['Troubleshooting: device won\'t turn on',S.ts+'#wont-turn-on'],['FAQ: damaged or not working',FAQ]],
+ checks:['She gave the order number, so I don\'t ask for it again.','Confirm the delivery date on the order to check the warranty window.'],
+ reply:'Hi Priya,\n\nI\'m sorry, that\'s frustrating, especially after it was working fine. Thank you for the order number and for already trying an overnight charge. That saves us a step.\n\nTwo quick things to rule out, and they take a minute:\n\n1. Plug your Pocket in with a different USB-C cable and charger, ideally ones you know work with another device. You\'re looking for a blinking green light.\n2. With it plugged in, press and hold the side button for a full 5 seconds.\n\nIf there is still no light at all, that points to the device itself and not to anything you did. Your Pocket is covered by a one-year warranty, so just reply to let me know and I\'ll set up a replacement straight away. No need to try anything else.\n\nTimothy',
+ kb:'K2'},
+{id:2044,group:'app',cat:'Sync',channel:'Chat',from:'Tomás',dev:'iPhone 14',ago:'38 min',
+ light:'solid-blue',preset:{power:1,paired:1},handler:'person',
+ subject:'Two-hour workshop recording isn\'t in the app',
+ msg:'I recorded a 2 hour workshop yesterday with my phone in my bag. The light was amber the whole time. Today the recording isn\'t in the app. Please tell me it\'s not gone.',
+ read:'Amber the whole time means it recorded. Pocket records to its own storage when it isn\'t connected, so the audio is almost certainly on the device waiting for a sync. The first job is to say that plainly. Then get it across, and a file this long is a case for the Wi-Fi transfer.',
+ steps:['Open the app with Pocket nearby and let it connect over Bluetooth (solid blue).','Tap Sync, top right, to import the recordings.','For a long recording: Uploading Files, then Connect to Pocket\'s Wi-Fi.','If the Wi-Fi transfer stalls: turn off VPN, Private Relay and Low Data Mode, and allow Local Network for Pocket in iOS Settings.'],
+ src:[['Day 1: connect and sync',S.day1],['Troubleshooting: Wi-Fi Quick Sync',S.ts+'#wifi-sync']],
+ checks:['No reset of any kind on this ticket until the recording is confirmed in the app.'],
+ reply:'Hi Tomás,\n\nDeep breath: it\'s very unlikely to be gone. An amber light the whole time means your Pocket was recording, and when your phone isn\'t connected it saves everything to its own storage. The workshop is waiting on the device to be brought across.\n\nHere\'s how to get it:\n\n1. Put your Pocket next to your phone and open the app. Wait for the light to turn solid blue.\n2. Tap Sync at the top right.\n3. Because this one is two hours long, tap Uploading Files and choose Connect to Pocket\'s Wi-Fi. It\'s much faster than Bluetooth for big files.\n\nKeep the app open on screen while it transfers. If it stalls, switch off any VPN or iCloud Private Relay and try again.\n\nOne thing to avoid for now: please don\'t reset the device until we\'ve confirmed the recording is in the app.\n\nTell me what you see after step 2 and I\'ll stay with you until it\'s there.\n\nTimothy',
+ kb:'K1'},
+{id:2045,group:'app',cat:'Transcription',channel:'Email',from:'Lena',dev:'Android',ago:'52 min',
+ light:'solid-blue',preset:{power:1,paired:1},handler:'agent',
+ subject:'Synced an hour ago, still no transcript',
+ msg:'I synced a 90 minute meeting an hour ago. The recording shows in the app but there is no transcript or summary. Is something broken?',
+ read:'Routine, and the AI agent can close it: long recordings take longer, and processing needs the app open and a connection. The one branch worth checking is the account email, because transcripts follow the purchase email.',
+ steps:['Confirm the phone is online.','Open the app to trigger upload and processing. Keep it in the foreground for long recordings.','Check she is signed in with the email used at checkout.','Still missing: check the community for a known issue, then escalate.'],
+ src:[['Troubleshooting: transcripts missing or slow',S.ts+'#transcripts']],
+ checks:['If it goes to engineering, send recording date and length, app version, phone model and OS, and the account email in one message.'],
+ reply:'Hi Lena,\n\nNothing looks broken from what you\'ve described. A 90-minute recording takes longer to process than a short one, and it only makes progress while the app is open and online.\n\nCould you try this:\n\n1. Check your phone has a working internet connection.\n2. Open the Pocket app and leave it on screen for a few minutes, not in the background.\n3. In the app\'s settings, check that the email you\'re signed in with matches the one you used to buy your Pocket.\n\nIf the transcript still hasn\'t appeared after that, reply with your app version and phone model. I\'ll pass the details to our engineers and keep you posted.\n\nTimothy',
+ kb:'K9'},
+{id:2046,group:'orders',cat:'Billing',channel:'Email',from:'Stefan',dev:'iPhone',ago:'1 hr',
+ light:null,preset:{power:1,paired:1},handler:'person',
+ subject:'Paid for Pro, app still says Free',
+ msg:'I bought the Pocket with 12 months of Pro on your website. The app says I am on the Free plan. I signed in with Apple.',
+ read:'His last sentence is the answer. Subscriptions follow the purchase email, and Sign in with Apple can create the account under a different address. So there are probably two accounts: one holding Pro, one holding the device.',
+ steps:['Subscriptions are tied to the purchase email, not the device.','Sign out, then sign in with the email used at checkout.','If he needs to keep the other email, sort it out on our side with proof of purchase.'],
+ src:[['Troubleshooting: subscription not recognized',S.ts+'#subscription'],['Manage your subscription',S.sub]],
+ checks:['Look the order up by name before replying, so he doesn\'t have to prove a purchase we can already see.'],
+ reply:'Hi Stefan,\n\nThanks for mentioning that you signed in with Apple. That\'s very likely the cause, and it\'s an easy fix.\n\nYour Pro plan is attached to the email address you used at checkout. Sign in with Apple often creates the account under a different address, so the app is looking at an account with no plan on it.\n\nTo fix it:\n\n1. In the app, sign out.\n2. Sign back in with Use email, using the address your order confirmation was sent to.\n\nPro should show up right away. If you\'d prefer to keep using your Apple sign-in, reply with that order email and I\'ll get it sorted on our side.\n\nTimothy',
+ kb:'K7'},
+{id:2047,group:'orders',cat:'Shipping',channel:'Email',from:'Hannah',dev:'Germany',ago:'1 hr',
+ light:null,preset:{power:0,paired:0},handler:'person',
+ subject:'Ordered nine days ago, no tracking email',
+ msg:'I ordered on the 12th. It is the 21st and I have had no shipping email. It was meant to be a Christmas present. Where is it?',
+ read:'The FAQ says orders ship within a few business days, tracking is sent on dispatch, and international delivery takes about a week. Nine days with no tracking is outside that, so "please wait" is the wrong reply. I look the order up first and answer with what I find.',
+ steps:['Find the order by her email in the store admin.','If it shipped: resend the tracking and check the email address on file.','If it hasn\'t: find out why (stock, address check, payment) and get a real date.','Christmas is the deadline she cares about. Say plainly whether it will make it.'],
+ src:[['FAQ: orders and shipping',FAQ]],
+ checks:['Nothing to ask her. Everything I need is on the order.','The bracketed parts of the reply depend on the order record, which I can\'t see from outside.'],
+ reply:'Hi Hannah,\n\nI\'m sorry for the silence on this. You should have had a shipping email by now, and with a Christmas present on the line I understand the worry.\n\nI\'ve looked up your order: [what the order shows, for example: it shipped on the 15th and the tracking email went to an address with a typo]. Here is your tracking link: [link].\n\n[A straight answer on timing: whether it will arrive before the 25th, and what I can offer if it won\'t.]\n\nI\'ll check the tracking again tomorrow morning and email you either way, so you don\'t have to chase this.\n\nTimothy',
+ kb:null},
+{id:2048,group:'orders',cat:'Returns',channel:'Chat',from:'Marcus',dev:'Delivered 26 days ago',ago:'2 hr',
+ light:'amber',preset:{power:1,paired:1,recording:1,mode:'up'},handler:'person',
+ subject:'Meeting recordings sound scratchy, want to return it',
+ msg:'Had it almost 4 weeks. My meeting recordings all sound scratchy, like something rubbing on the mic. I don\'t think it\'s for me. How do I return it?',
+ read:'He is on day 26 of a 30-day window and asked a direct question, so the return comes first. But "scratchy, like rubbing" in meetings has a likely cause the pairing guide warns about: the slider left Up in Call mode, where the contact mic picks up surface noise. I mention it once and don\'t make the return depend on it.',
+ steps:['Returns: 30 days from delivery. He is inside the window, so send the return instructions.','Likely cause: slider Up (Call mode) during in-person recording. Down is the mode for conversations.|mine'],
+ src:[['FAQ: return policy',FAQ],['Pair your Pocket: slider check',S.pair]],
+ checks:['The return is his decision. One suggestion, no pressure, instructions sent either way.'],
+ reply:'Hi Marcus,\n\nNo problem at all. You\'re inside the 30-day return window, and I\'ll send the return steps right after this message so you have them either way.\n\nBefore you pack it up, one thing that might be worth 30 seconds. Scratchy, rubbing sounds in meetings usually mean the small slider on the side is in the Up position. Up is Call mode, which uses a very sensitive contact mic meant for phone calls, and it picks up every bit of surface noise in a room. For meetings it should be Down.\n\nIf you\'d like to try one recording with the slider Down, I\'d love to hear how it sounds. If you\'d still prefer to return it, that\'s completely fine and the instructions are on their way.\n\nTimothy',
+ kb:'K6'},
+{id:2049,group:'device',cat:'Firmware',channel:'Chat',from:'Aiko',dev:'iPhone 16',ago:'2 hr',
+ light:'blink-purple',preset:{power:1,paired:1,updating:1},handler:'person',
+ subject:'Update stuck, purple light for 20 minutes',
+ msg:'I started the firmware update from the app. It has been blinking purple for 20 minutes and the progress bar hasn\'t moved. I\'m scared to touch it.',
+ read:'Blinking purple is the firmware update state, and it should end with an automatic restart. Twenty minutes with no progress is stuck. The guide\'s fix is a restart and a retry with the usual blockers removed. She is nervous, so the reply has to say clearly that restarting is the documented step.',
+ steps:['Keep Pocket charged and the phone next to it.','Bluetooth and Wi-Fi on, VPN off.','Restart Pocket and the app, then retry the update.','Stay in the app for the whole install.'],
+ src:[['Troubleshooting: firmware update failed',S.ts+'#firmware'],['Status light: updates and reset',S.light]],
+ checks:['Ask whether a VPN or Private Relay is on, and whether the app was left during the update.','If the retry fails: app version, phone model and how far the bar got go to engineering.'],
+ reply:'Hi Aiko,\n\nYou did the right thing by waiting and asking. Twenty minutes with no movement means the update has stalled, and the fix is a clean restart. Here\'s how:\n\n1. Plug your Pocket in so battery isn\'t a factor.\n2. On your phone, check Bluetooth and Wi-Fi are on, and switch off any VPN or iCloud Private Relay for now.\n3. Hold the side button for 5 seconds to turn Pocket off, wait 10 seconds, then hold for 5 seconds to turn it back on.\n4. Close the app completely, reopen it, and start the update again with the phone right next to your Pocket.\n\nThis time, keep the app open on screen until the purple light stops and Pocket restarts itself.\n\nI\'m here while you try it. If it stalls again, tell me how far the bar got and I\'ll bring in our engineers.\n\nTimothy',
+ kb:'K3'},
+{id:2050,group:'device',cat:'Recording',channel:'Email',from:'Olu',dev:'Android',ago:'3 hr',
+ light:'amber',preset:{power:1,paired:1,recording:1},handler:'person',
+ subject:'Pressed the button, no beep',
+ msg:'Your guide says I should hear a beep when I start recording. Mine doesn\'t beep. The light goes amber though. Is it faulty?',
+ read:'Amber means it is recording, so the device is working. The doubt comes from Pocket\'s own pages: troubleshooting promises a beep, the FAQ says a light and a vibration. Until hardware confirms which is right, the honest answer is to trust the light. Once the article is fixed, the AI agent can close this kind of ticket on its own.',
+ steps:['Solid amber means recording.','Press again: the light returns to blue and the recording stops.','Confirm with a short test recording that shows up in the app.'],
+ src:[['Status light',S.light],['Troubleshooting: records won\'t start',S.ts+'#wont-record'],['FAQ: how do I start a note',FAQ]],
+ checks:['Internal: ask hardware whether record start gives a beep, a vibration or both, then correct the article and tell Olu.'],
+ reply:'Hi Olu,\n\nYour Pocket sounds healthy. The light is the thing to trust: solid amber means it\'s recording, and when you press again and it goes back to blue, the recording has stopped and been saved.\n\nYou\'re right that our guide mentions a beep, and I can see why that made you doubt it. I\'m checking that wording with our hardware team so the guide matches what the device really does, and I\'ll let you know what I find.\n\nIn the meantime, here is a quick way to be sure: make a 10-second test recording, then open the app and check that it shows up.\n\nThanks for pointing this out. It helps us fix the guide for everyone.\n\nTimothy',
+ kb:'K5'}
+];
+
+/* ---------- data: kb ---------- */
+var KB=[
+{id:'K1',pri:'High',title:'The reset step doesn\'t warn that it erases',
+ detail:'The pairing-stuck fix tells customers to do a "Hardware Reset" (triple-press, then hold). The status light page calls the same gesture a factory reset that erases and returns Pocket to setup.',
+ where:[['Troubleshooting: pairing screen stuck',S.ts+'#pairing-stuck'],['Status light: updates and reset',S.light]],
+ effect:'A customer with recordings that haven\'t synced follows step 2 in good faith. An AI agent reading only the troubleshooting page would recommend it without asking.',
+ fix:'Use one name for the reset on both pages, say exactly what is erased, and put "sync your recordings first if you can" ahead of the step.',seen:[2041,2044]},
+{id:'K2',pri:'Medium',title:'Three charge times for a Pocket that shows no light',
+ detail:'10 minutes on the pairing and status light pages, 15+ minutes in quick checks, 30 minutes under "Device won\'t turn on".',
+ where:[['Pair your Pocket',S.pair],['Troubleshooting: quick checks',S.ts+'#quick-checks'],['Troubleshooting: won\'t turn on',S.ts+'#wont-turn-on']],
+ effect:'Two customers with the same dead device get different instructions depending on the page they found, and the agent may quote any of the three.',
+ fix:'One ladder everywhere: charge 10 minutes and try the 5-second hold. Still dark after 30 minutes on a known-good cable: contact support, it\'s a warranty case.',seen:[2043]},
+{id:'K3',pri:'Medium',title:'The troubleshooting light reference covers 3 of 9 states',
+ detail:'It lists blinking blue, solid blue and solid amber. Charging, fully charged, battery check, reset, firmware update and off are only on the status light page.',
+ where:[['Troubleshooting: LED quick reference',S.ts+'#led-reference'],['Status light',S.light]],
+ effect:'Someone staring at a purple or red light lands on Troubleshooting, finds no match and writes in.',
+ fix:'Replace the short list with the full table, or link to it in the first line of the page.',seen:[2049]},
+{id:'K4',pri:'Low',title:'One light pattern, three names',
+ detail:'The status light table says "blinking". The reset step ends at "breathing blue". The pairing page\'s accessibility notes say "green/pulse". Pairing step 06 also has a typo ("you\'re device").',
+ where:[['Status light',S.light],['Troubleshooting: pairing screen stuck',S.ts+'#pairing-stuck'],['Pair your Pocket',S.pair]],
+ effect:'Customers repeat the word they read. An agent that matches on "blinking" can miss "breathing" or "pulsing".',
+ fix:'Use "blinking" everywhere and add the other words as search synonyms. Fix the typo.',seen:[]},
+{id:'K5',pri:'Medium',title:'Beep or vibration when recording starts?',
+ detail:'Troubleshooting says a press gives a beep and an amber light. The FAQ says a light indicator and a vibration.',
+ where:[['Troubleshooting: records won\'t start',S.ts+'#wont-record'],['FAQ: how do I start a note',FAQ]],
+ effect:'A customer who expects a beep and hears none reports a fault on a healthy device.',
+ fix:'Confirm with hardware what the device does, then say the same thing in both places. Lead with the light, since it is always visible.',seen:[2050]},
+{id:'K6',pri:'Medium',title:'Scratchy audio: the slider isn\'t in the audio checklist',
+ detail:'The pairing guide warns that Call mode\'s contact mic picks up surface noise if left on. The "Audio is too quiet / noisy" list never mentions the slider. The mode is also "Conversation" on one page and "Normal" on another.',
+ where:[['Pair your Pocket: slider check',S.pair],['Troubleshooting: audio',S.ts+'#audio'],['Day 1: recording mode',S.day1]],
+ effect:'The most Pocket-specific cause of noisy recordings is missing from the place people look, so it becomes a ticket or a return.',
+ fix:'Make "Check the slider is Down for in-person recording" the first audio step, and use one name for the mode.',seen:[2048]},
+{id:'K7',pri:'Medium',title:'Subscription guide: wrong date, two inboxes, one cancel path',
+ detail:'The page shows "Updated August 4, 2021". It sends website buyers to accounts@heypocket.com while Troubleshooting says to contact support. Cancel steps cover the App Store and Google Play only.',
+ where:[['Manage your subscription',S.sub],['Troubleshooting: subscription not recognized',S.ts+'#subscription']],
+ effect:'A customer who bought Pro at checkout on the website has no cancel instructions, and it isn\'t clear which inbox owns billing.',
+ fix:'Correct the date, name one inbox or say which handles what, and add cancel steps for website purchases.',seen:[2046]},
+{id:'K8',pri:'Low',title:'"Can\'t pair" skips the Location permission',
+ detail:'The pairing guide says Location helps device discovery on some phones. The can\'t-pair list checks Bluetooth permission only.',
+ where:[['Pair your Pocket: permissions',S.pair],['Troubleshooting: can\'t pair',S.ts+'#cant-pair']],
+ effect:'A customer who denied Location during setup can work through the whole list and still not see the device.',
+ fix:'Add "Check Location is allowed for Pocket" as step 2.',seen:[2042]},
+{id:'K9',pri:'Low',title:'"Works offline" needs its second sentence',
+ detail:'One FAQ answer says simply that Pocket works offline. Transcripts and summaries still need a sync and a connection, as another FAQ answer and the troubleshooting page explain.',
+ where:[['FAQ: internet connection',FAQ],['Troubleshooting: transcripts',S.ts+'#transcripts']],
+ effect:'"It said it works offline, so where is my transcript?" is an avoidable ticket.',
+ fix:'"Recording works offline. Transcripts and summaries appear once you sync with a connection."',seen:[2045]},
+{id:'K10',pri:'Low',title:'The fixes for a stuck Wi-Fi sync are iPhone only',
+ detail:'Both linked two-minute guides (Wi-Fi sync hang, Wi-Fi firmware update hang) are titled for iPhone. No Android version is linked.',
+ where:[['Troubleshooting: Wi-Fi Quick Sync',S.ts+'#wifi-sync']],
+ effect:'Android customers reach the end of the article with no next step, and the agent has nothing to offer them either.',
+ fix:'Add Android walkthroughs, or say plainly that Android users should contact support at that point.',seen:[]}
+];
+
+/* ---------- helpers ---------- */
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function byId(id){for(var i=0;i<TICKETS.length;i++)if(TICKETS[i].id===id)return TICKETS[i];return null}
+function kbById(id){for(var i=0;i<KB.length;i++)if(KB[i].id===id)return KB[i];return null}
+function links(a){return a.map(function(l){return '<a href="'+l[1]+'" target="_blank" rel="noopener">'+esc(l[0])+'</a>'})}
+
+var state={view:'desk',ticket:TICKETS[0].id,filter:'all',q:'',resolved:{}};
+
+/* ---------- device simulator ---------- */
+var sim={power:1,paired:1,recording:0,charging:0,updating:0,resetting:0,battery:'full',mode:'down',flash:null};
+var timers=[];
+function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+function later(fn,ms){timers.push(setTimeout(fn,ms))}
+function lightKey(){
+  if(sim.resetting)return 'blink-red';
+  if(sim.updating)return 'blink-purple';
+  if(sim.flash)return 'batt-'+sim.flash;
+  if(sim.charging)return sim.battery==='full'?'solid-green':'blink-green';
+  if(!sim.power)return 'off';
+  if(sim.recording)return 'amber';
+  return sim.paired?'solid-blue':'blink-blue';
+}
+function say(t){$('#dLog').textContent=t}
+function renderDevice(){
+  var k=lightKey(),L=LIGHTS[k],led=$('#led');
+  led.setAttribute('class','led'+(L.anim?' '+L.anim:''));
+  var fill=L.color?'var('+L.color+')':'transparent';
+  $$('.led-core,.led-glow',led).forEach(function(n){n.setAttribute('fill',fill)});
+  $('#dName').textContent=L.name;
+  $('#dMean').textContent=L.mean;
+  $('#sliderKnob').setAttribute('y',sim.mode==='up'?80:96);
+  $('#dModeBadge').textContent=sim.mode==='up'?'Call mode':'Conversation mode';
+  $('#cable').toggleAttribute('hidden',!sim.charging);
+  $('#gUsb').textContent=sim.charging?'Unplug USB-C':'Plug in USB-C';
+  $('#gPair').disabled=!(sim.power&&!sim.paired&&!sim.resetting&&!sim.updating&&!sim.charging);
+  var b=$('#brandLed'),c=L.color?'var('+L.color+')':'transparent';
+  b.style.background=c;b.style.boxShadow=L.color?'0 0 0 3px color-mix(in srgb,'+c+' 22%,transparent)':'inset 0 0 0 1.5px var(--muted)';
+  var lk=L.legend||k;
+  $$('#legend button').forEach(function(x){x.setAttribute('aria-current',x.dataset.k===lk?'true':'false')});
+}
+function preset(p,msg){
+  clearTimers();
+  sim={power:p.power?1:0,paired:p.paired?1:0,recording:p.recording?1:0,charging:p.charging?1:0,updating:p.updating?1:0,resetting:0,battery:p.battery||'half',mode:p.mode||'down',flash:null};
+  if(msg)say(msg);
+  renderDevice();
+}
+function gesture(g){
+  if(sim.resetting)return;
+  if(g==='usb'){
+    clearTimers();sim.flash=null;sim.charging=sim.charging?0:1;
+    if(sim.charging){
+      if(sim.battery==='full'){say('Plugged in. Solid green: already full.')}
+      else{say('Plugged in. Blinking green while it charges.');
+        later(function(){sim.battery='full';say('Fully charged: solid green. (Sped up for this demo.)');renderDevice()},4500)}
+    }else say('Unplugged.');
+    return renderDevice();
+  }
+  if(g==='pair'){sim.paired=1;say('Selected in the app. Solid blue: paired and ready.');return renderDevice()}
+  if(g==='slider'){sim.mode=sim.mode==='up'?'down':'up';
+    say(sim.mode==='up'?'Slider up: Call mode. For phone calls, with Pocket on the back of the phone.':'Slider down: Conversation mode. For meetings and notes.');return renderDevice()}
+  if(g==='hold'){
+    clearTimers();sim.flash=null;sim.recording=0;
+    if(sim.updating){sim.updating=0;sim.power=0;say('Held 5 seconds. Pocket is off, which is the first half of the restart the guide recommends for a stuck update.');return renderDevice()}
+    sim.power=sim.power?0:1;
+    say(sim.power?(sim.paired?'Held 5 seconds. Pocket is on and reconnects: solid blue.':'Held 5 seconds. Pocket is on and ready to pair: blinking blue.'):'Held 5 seconds. Pocket is off.');
+    return renderDevice();
+  }
+  if(!sim.power){say('Pocket is off. Hold the side button for 5 seconds to turn it on.');return}
+  if(sim.updating){say('A firmware update is running. The guide says recording won\'t start during an update.');return}
+  if(g==='press'){
+    if(sim.charging){say('The guide doesn\'t say what the light shows if you record while charging. That one is on my list of questions.');return}
+    sim.flash=null;clearTimers();sim.recording=sim.recording?0:1;
+    say(sim.recording?'Pressed once. Recording: solid amber.':'Pressed again. Recording stopped, back to blue.');
+    return renderDevice();
+  }
+  if(g==='double'){
+    if(sim.charging){say('While plugged in, the light already shows charge state: blinking green, then solid green when full.');return}
+    clearTimers();sim.flash=sim.battery;
+    var w={full:'green, full',half:'amber, about half',low:'red, low'}[sim.battery];
+    say('Battery check: '+w+'. Each check here steps to the next level so you can see all three.');
+    renderDevice();
+    later(function(){sim.flash=null;sim.battery={full:'half',half:'low',low:'full'}[sim.battery];renderDevice()},2600);
+    return;
+  }
+  if(g==='triple'){
+    clearTimers();sim.flash=null;sim.resetting=1;sim.recording=0;
+    say('Triple-press, then hold: reset. The status light page says this erases and returns Pocket to setup.');
+    renderDevice();
+    later(function(){sim.resetting=0;sim.paired=0;say('Reset done. Pocket is back in pairing mode: blinking blue.');renderDevice()},3200);
+  }
+}
+function legendPick(k){
+  var m={'blink-blue':[{power:1,paired:0},'Blinking blue: on and waiting for the app.'],
+    'solid-blue':[{power:1,paired:1},'Solid blue: paired and idle.'],
+    'amber':[{power:1,paired:1,recording:1},'Solid amber: recording.'],
+    'blink-green':[{power:1,paired:1,charging:1,battery:'half'},'Blinking green: charging.'],
+    'solid-green':[{power:1,paired:1,charging:1,battery:'full'},'Solid green: full, still plugged in.'],
+    'blink-purple':[{power:1,paired:1,updating:1},'Blinking purple: a firmware update started from the app. Pocket restarts itself when it finishes.'],
+    'off':[{power:0,paired:1},'No light: off or asleep. If a 5-second hold does nothing, charge for 10 minutes and try again.']};
+  if(k==='batt'){if(!sim.power||sim.updating||sim.charging)preset({power:1,paired:1,battery:'full'});return gesture('double')}
+  if(k==='blink-red'){if(!sim.power||sim.updating)preset({power:1,paired:1});return gesture('triple')}
+  preset(m[k][0],m[k][1]);
+}
+function renderLegend(){
+  $('#legend').innerHTML=LEGEND.map(function(r){
+    var dots=r[3].map(function(c){return c?'<span class="l-dot'+(r[4]?' b':'')+'" style="background:var('+c+')"></span>':'<span class="l-dot hollow"></span>'}).join('');
+    return '<li><button data-k="'+r[0]+'"><span class="l-dots">'+dots+'</span><span><span class="l-name">'+r[1]+'</span> <span class="l-mean">'+r[2]+'</span></span></button></li>';
+  }).join('');
+}
+
+/* ---------- queue ---------- */
+function visibleTickets(){
+  var q=state.q.trim().toLowerCase();
+  return TICKETS.filter(function(t){
+    if(state.filter!=='all'&&t.group!==state.filter)return false;
+    if(!q)return true;
+    return (t.subject+' '+t.cat+' '+t.from+' '+t.msg+' '+t.id).toLowerCase().indexOf(q)>-1;
+  });
+}
+function renderQueue(){
+  var list=visibleTickets(),open=TICKETS.filter(function(t){return !state.resolved[t.id]}).length;
+  $('#qCount').textContent=open+' open'+(open<TICKETS.length?', '+(TICKETS.length-open)+' resolved':'');
+  $$('#qFilters .filter').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===state.filter?'true':'false')});
+  $('#qList').innerHTML=list.length?list.map(function(t){
+    var done=state.resolved[t.id];
+    return '<li><button class="q-item'+(done?' done':'')+'" data-id="'+t.id+'" aria-current="'+(t.id===state.ticket)+'">'+
+      '<span class="q-dot" title="'+(done?'Resolved':'Open')+'"></span><span><span class="q-subj">'+esc(t.subject)+'</span>'+
+      '<span class="q-meta"><span>#'+t.id+' · '+t.channel+' · '+t.cat+'</span><span>'+t.ago+'</span></span></span></button></li>';
+  }).join(''):'<li class="q-empty">No tickets match.</li>';
+}
+
+/* ---------- ticket ---------- */
+function renderTicket(){
+  var t=byId(state.ticket),done=state.resolved[t.id],k=t.kb?kbById(t.kb):null;
+  var steps=t.steps.map(function(s){var p=s.split('|');return '<li'+(p[1]?' class="mine"':'')+'><span>'+esc(p[0])+(p[1]?'<span class="tag">Added by me</span>':'')+'</span></li>'}).join('');
+  var handler=t.handler==='agent'?'<span class="badge agent"><i></i>AI agent can close this</span>':'<span class="badge person"><i></i>Needs a person</span>';
+  $('#detail').innerHTML=
+    '<div class="t-meta"><span>#'+t.id+'</span><span class="sep">/</span><span>'+t.channel+'</span><span class="sep">/</span><span>'+t.cat+'</span><span class="sep">/</span><span>'+t.ago+' ago</span>'+handler+
+      (done?'<span class="badge"><i style="background:var(--ledgreen)"></i>Resolved</span>':'')+'</div>'+
+    '<h2>'+esc(t.subject)+'</h2>'+
+    '<div class="msg"><div class="msg-from">'+esc(t.from)+' · '+esc(t.dev)+'</div>'+esc(t.msg)+'</div>'+
+    (t.handoff?'<p class="handoff">'+esc(t.handoff)+'</p>':'')+
+    '<div class="sec"><h3>My read</h3><p>'+esc(t.read)+'</p></div>'+
+    '<div class="sec"><h3>Steps, in order</h3><ol class="steps">'+steps+'</ol><div class="src">From Pocket\'s guide: '+links(t.src).join(', ')+'</div></div>'+
+    '<div class="sec"><h3>Before I send</h3><ul class="checks">'+t.checks.map(function(c){return '<li>'+esc(c)+'</li>'}).join('')+'</ul></div>'+
+    '<div class="sec"><h3>Reply</h3><div class="composer"><textarea id="reply" spellcheck="false" aria-label="Reply draft">'+esc(t.reply)+'</textarea>'+
+      '<div class="composer-bar"><span class="grow" id="copyNote">Editable. To '+esc(t.from)+' by '+t.channel.toLowerCase()+'.</span>'+
+      '<button class="pill ghost sm" id="copyBtn">Copy</button>'+
+      '<button class="pill sm" id="resolveBtn">'+(done?'Reopen':'Send and resolve')+'</button></div></div></div>'+
+    (k?'<div class="kbline"><b>So the next customer doesn\'t need to write in</b><a href="#kb-'+k.id+'">'+k.id+': '+esc(k.title)+'</a></div>':'');
+  autosize();
+  if(t.light===null){preset({power:1,paired:1},'No light state on this ticket: it\'s an order or account question. The device is yours to try.')}
+  else{
+    var L=LIGHTS[t.light];
+    preset(t.preset,'As '+t.from+' reports it: '+L.name.toLowerCase()+'. '+L.mean+(t.preset.mode==='up'?' The slider is Up.':''));
+  }
+}
+function autosize(){var ta=$('#reply');if(!ta)return;ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px'}
+function copy(text){
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(text);
+  return new Promise(function(res,rej){var ta=$('#reply');ta.select();try{document.execCommand('copy')?res():rej()}catch(e){rej(e)}window.getSelection().removeAllRanges()});
+}
+
+/* ---------- kb ---------- */
+function renderKB(){
+  $('#kbBody').innerHTML=KB.map(function(k){
+    var seen=k.seen.length?'<div class="kb-seen">Shows up in '+k.seen.map(function(id){return '<a href="#desk-'+id+'">#'+id+'</a>'}).join(', ')+'</div>':'';
+    return '<tr id="row-'+k.id+'"><td class="kb-id">'+k.id+'</td>'+
+      '<td style="min-width:240px"><div class="kb-title"><span class="kb-pre">'+k.id+'. </span>'+esc(k.title)+'</div>'+esc(k.detail)+seen+'</td>'+
+      '<td class="kb-where" data-l="Where" style="min-width:170px">'+links(k.where).join('')+'</td>'+
+      '<td data-l="What goes wrong" style="min-width:200px">'+esc(k.effect)+'</td>'+
+      '<td data-l="Proposed change" style="min-width:200px">'+esc(k.fix)+'</td>'+
+      '<td data-l="Priority"><span class="badge '+k.pri.toLowerCase()+'"><i></i>'+k.pri+'</span></td></tr>';
+  }).join('');
+}
+
+/* ---------- routing ---------- */
+function route(){
+  var h=(location.hash||'#desk').slice(1).split('-'),v=h[0],arg=h[1];
+  if(['desk','kb','about'].indexOf(v)<0)v='desk';
+  state.view=v;
+  ['desk','kb','about'].forEach(function(x){$('#view-'+x).hidden=x!==v});
+  $$('.tab').forEach(function(b){b.setAttribute('aria-selected',b.dataset.view===v?'true':'false')});
+  if(v==='desk'){
+    var id=parseInt(arg,10);
+    if(byId(id)&&id!==state.ticket){state.ticket=id;state.filter='all';state.q='';$('#qSearch').value=''}
+    renderQueue();renderTicket();
+    if(arg)window.scrollTo(0,0);
+  }else{
+    window.scrollTo(0,0);
+    if(v==='kb'&&arg){var row=document.getElementById('row-'+arg);
+      if(row){row.scrollIntoView({block:'center'});row.classList.add('flash');setTimeout(function(){row.classList.remove('flash')},2200)}}
+  }
+}
+function go(h){if(location.hash===h)route();else location.hash=h}
+
+/* ---------- events ---------- */
+$$('.tab').forEach(function(b){b.addEventListener('click',function(){go('#'+b.dataset.view+(b.dataset.view==='desk'?'-'+state.ticket:''))})});
+$('#qList').addEventListener('click',function(e){var b=e.target.closest('.q-item');if(b)go('#desk-'+b.dataset.id)});
+$('#qFilters').addEventListener('click',function(e){var b=e.target.closest('.filter');if(b){state.filter=b.dataset.f;renderQueue()}});
+$('#qSearch').addEventListener('input',function(e){state.q=e.target.value;renderQueue()});
+$('#detail').addEventListener('click',function(e){
+  if(e.target.id==='copyBtn'){
+    copy($('#reply').value).then(function(){$('#copyNote').textContent='Copied to clipboard.'},function(){$('#copyNote').textContent='Select the text and copy it manually.'});
+  }
+  if(e.target.id==='resolveBtn'){
+    var id=state.ticket;
+    if(state.resolved[id]){delete state.resolved[id];renderQueue();renderTicket();return}
+    state.resolved[id]=1;
+    var next=TICKETS.filter(function(t){return !state.resolved[t.id]})[0];
+    if(next)go('#desk-'+next.id);else{renderQueue();renderTicket()}
+  }
+});
+$('#detail').addEventListener('input',function(e){if(e.target.id==='reply')autosize()});
+$$('.g-btn').forEach(function(b){b.addEventListener('click',function(){gesture(b.dataset.g)})});
+$('#sideHit').addEventListener('click',function(){gesture('press')});
+$('#sliderHit').addEventListener('click',function(){gesture('slider')});
+$('#legend').addEventListener('click',function(e){var b=e.target.closest('button');if(b)legendPick(b.dataset.k)});
+document.addEventListener('keydown',function(e){
+  if(state.view!=='desk'||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;
+  var k=e.key.toLowerCase();if(k!=='j'&&k!=='k')return;
+  var list=visibleTickets(),i=list.map(function(t){return t.id}).indexOf(state.ticket);
+  var n=list[k==='j'?Math.min(i+1,list.length-1):Math.max(i-1,0)];
+  if(n)go('#desk-'+n.id);
+});
+window.addEventListener('hashchange',route);
+window.addEventListener('resize',autosize);
+
+/* theme */
+function setTheme(t,save){document.documentElement.setAttribute('data-theme',t);if(save){try{localStorage.setItem('ld-theme',t)}catch(e){}}}
+(function(){
+  var t=null;try{t=localStorage.getItem('ld-theme')}catch(e){}
+  var host=document.documentElement.getAttribute('data-theme');
+  if(!t)t=(host==='dark'||host==='light')?host:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  setTheme(t,false);
+})();
+$('#themeBtn').addEventListener('click',function(){setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark',true)});
+
+renderLegend();renderKB();route();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(autosize);
+})();
+</script>
+</body>
+</html>
